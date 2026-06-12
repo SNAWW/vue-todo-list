@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shopping List App</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div id="shopping-list">
+        <h1>{{header || 'Welcome'}}</h1>
+        <p>Всего товаров: {{ itemCount }}</p>
+        <p v-if="highPriorityCount > 0">
+            Из них приоритетных: {{ highPriorityCount }}
+        </p>
+
+        <p v-if="items.length === 0">Список пуст, добавьте первый товар!</p>
+
+        <form @submit.prevent="saveItem">
+            <input 
+                v-model="newItem" 
+                class="btn btn-primary" 
+                type="text" 
+                placeholder="Add an item"
+            >
+            <br>
+            <label>
+                <input type="checkbox" v-model="newItemHighPriority">
+                High Priority
+            </label>
+            <button 
+                class="btn btn-primary" 
+                type="submit"
+                :disabled="newItem.trim().length === 0"
+                >
+                Save Item
+            </button>
+        </form>
+
+        <ul>
+            <li 
+                v-for="item in items" 
+                :key="item.id"
+                :title="'ID товара: ' + item.id"
+                class="list-item"
+                :class="{ 'high-priority': item.highPriority }"
+                >
+                {{item.label}}
+                <span v-if="item.highPriority"> 🔥 Высокий приоритет</span>
+            </li>
+        </ul>
+    </div>
+
+    <script src="https://unpkg.com/vue@3"></script>
+    <script>
+        Vue.createApp({
+            data(){
+                return{
+                    header: "Shopping List App ",
+                    newItem: '',
+                    newItemHighPriority: false,
+                    items: [
+                        {id:1, label:"18 party hats", highPriority: false},
+                        {id:2, label:"2 board games", highPriority: true},
+                        {id:3, label:"28 cups", highPriority: false},
+                    ]
+                }
+            },
+            computed: {
+                itemCount() {
+                    return this.items.length
+                },
+                highPriorityCount() {
+                    return this.items.filter(item => item.highPriority).length
+                }
+            },
+            methods:{
+                saveItem(){
+                    if (!this.newItem.trim()) return;
+                    this.items.push({
+                        id: this.items.length+1, 
+                        label: this.newItem,
+                        highPriority: this.newItemHighPriority
+                    });
+                    this.newItem = '';
+                    this.newItemHighPriority = false;
+                }
+            }
+        }).mount('#shopping-list')
+    </script>
+</body>
+</html>
